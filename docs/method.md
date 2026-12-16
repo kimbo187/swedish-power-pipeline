@@ -14,6 +14,7 @@ Both are licensed under CC BY 4.0. The pipeline reads the licence in each respon
 - Prices are hourly until October 2025 and every 15 minutes after that. Everything is averaged to hours first, so both periods count the same.
 - Days follow Swedish time. The day in March when the clocks change has 23 hours, and the one in October has 25.
 - A day gets an average only if all its hours exist.
+- On 27 October 2024, when the clocks changed, the source counts production twice for two hours. The data tests found it, because nuclear output was higher than the total capacity. Such hours are left out, so that day has no average.
 - dbt tests check keys, plausible values, missing days and the share of incomplete days. If a test fails, the old report stays online.
 
 ## Nuclear output and price

@@ -35,6 +35,8 @@ def database(tmp_path_factory):
         }
     )
     production.loc[local.day.isin([27, 28]), "nuclear"] = 5000.0
+    # Counted twice, as the source did when the clocks changed in 2024.
+    production.loc[(local.day == 18) & (local.hour == 2), "nuclear"] = 12000.0
     for name, frame in (("price", price), ("production", production)):
         folder = root / "data" / "raw" / name
         folder.mkdir(parents=True)
@@ -62,6 +64,13 @@ def test_incomplete_days_have_no_average(database):
     ).fetchall()[0]
     assert price is None
     assert nuclear == 6000
+
+
+def test_impossible_nuclear_output_is_left_out(database):
+    hours, nuclear = database.sql(
+        "select production_hours, nuclear_mw from fct_power_daily where date_local = '2025-10-18'"
+    ).fetchall()[0]
+    assert (hours, nuclear) == (23, None)
 
 
 def test_daily_price_is_the_average_of_the_hours(database):

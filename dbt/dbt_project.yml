@@ -13,3 +13,5 @@ vars:
   raw_path: ../data/raw
   # A drop is a day when nuclear output is at least this many MW below the previous week.
   nuclear_drop_mw: 800
+  # Slightly above the capacity of the six Swedish reactors.
+  nuclear_capacity_mw: 7200
