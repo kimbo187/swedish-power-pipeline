@@ -26,7 +26,8 @@ svg text { fill: var(--muted); font-size: 12px; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { text-align: right; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--grid); white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
-th { font-weight: 600; font-size: .9rem; }
+th { font-weight: 600; font-size: .9rem; white-space: normal; vertical-align: bottom; }
+@media (max-width: 600px) { section { padding: 16px; } th, td { font-size: .85rem; } td:first-child { white-space: normal; } }
 a { color: inherit; }
 </style>
 </head>
@@ -105,7 +106,7 @@ el("dropnote").textContent = `Days when output was at least 800 MW below the wee
 for (const d of D.drops) el("drops").append(row([d.start === d.end ? d.start : `${d.start} to ${d.end}`, num(d.drop_mw), num(d.before, 1), num(d.during, 1)]));
 
 function line(id, values, color, unit, digits, zero) {
-  const W = 900, H = 260, L = 44, R = 12, T = 12, B = 28, NS = "http://www.w3.org/2000/svg";
+  const W = Math.max(280, el(id).clientWidth), H = 260, L = 44, R = 12, T = 12, B = 28, NS = "http://www.w3.org/2000/svg";
   const real = values.filter(v => v !== null);
   const lo = zero ? Math.min(0, ...real) : Math.min(...real), hi = Math.max(...real);
   const raw = (hi - lo) / 4, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(m => m * p).find(s => s >= raw);
@@ -133,10 +134,15 @@ function line(id, values, color, unit, digits, zero) {
     const px = x(i) / W * box.width; tip.style.left = `${Math.max(0, Math.min(px - tip.offsetWidth / 2, box.width - tip.offsetWidth))}px`;
   });
   svg.addEventListener("pointerleave", hide);
-  el(id).append(svg, tip);
+  el(id).replaceChildren(svg, tip);
 }
-line("price", D.week_price, "var(--price)", "EUR/MWh", 1, true);
-line("nuclear", D.week_nuclear, "var(--nuclear)", "GW", 2, true);
+function draw() {
+  line("price", D.week_price, "var(--price)", "EUR/MWh", 1, true);
+  line("nuclear", D.week_nuclear, "var(--nuclear)", "GW", 2, true);
+}
+draw();
+let width = innerWidth;
+addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; draw(); } });
 </script>
 </body>
 </html>
