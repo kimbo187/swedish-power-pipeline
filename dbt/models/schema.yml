@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: stg_prices
+    columns:
+      - name: timestamp_utc
+        data_tests: [not_null, unique]
+  - name: stg_production
+    columns:
+      - name: timestamp_utc
+        data_tests: [not_null, unique]
+  - name: fct_power_hourly
+    description: Price in SE4 and Swedish production, one row per hour
+    columns:
+      - name: hour_utc
+        data_tests: [not_null, unique]
+      - name: date_local
+        data_tests: [not_null]
+  - name: fct_power_daily
+    description: One row per Swedish calendar day, averages only for complete days
+    columns:
+      - name: date_local
+        data_tests: [not_null, unique]
+  - name: fct_power_monthly
+    columns:
+      - name: month
+        data_tests: [not_null, unique]
+  - name: fct_nuclear_drops
+    description: Periods with nuclear output clearly below the previous week
+    columns:
+      - name: start_date
+        data_tests: [not_null, unique]

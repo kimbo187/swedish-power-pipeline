@@ -1,0 +1,8 @@
+power:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('POWER_DB', '../data/power.duckdb') }}"
+      settings:
+        TimeZone: UTC

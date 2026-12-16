@@ -1,0 +1,15 @@
+name: power
+version: "1.0"
+profile: power
+model-paths: ["models"]
+test-paths: ["tests"]
+models:
+  power:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+vars:
+  raw_path: ../data/raw
+  # A drop is a day when nuclear output is at least this many MW below the previous week.
+  nuclear_drop_mw: 800
