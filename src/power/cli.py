@@ -6,20 +6,37 @@ import os
 import subprocess
 from pathlib import Path
 
+import duckdb
+
 from power.ingest import download
 from power.report import build_report
+
+
+def show_failures(database: Path) -> None:
+    """Print the rows that a data test rejected, so that the log shows what is wrong."""
+    with duckdb.connect(str(database), read_only=True) as connection:
+        tables = connection.sql(
+            "select table_name from information_schema.tables "
+            "where table_schema like '%dbt_test__audit'"
+        ).fetchall()
+        for (table,) in tables:
+            rows = connection.sql(f'select * from main_dbt_test__audit."{table}" limit 20').df()
+            if len(rows):
+                logging.error("Data test %s failed for:\n%s", table, rows.to_string())
 
 
 def transform(root: Path) -> None:
     """Build and test the dbt models."""
     raw = (root / "data" / "raw").resolve()
     database = (root / "data" / "power.duckdb").resolve()
-    subprocess.run(
-        ["dbt", "build", "--profiles-dir", ".", "--vars", f"raw_path: {raw}"],
+    result = subprocess.run(
+        ["dbt", "build", "--profiles-dir", ".", "--store-failures", "--vars", f"raw_path: {raw}"],
         cwd=root / "dbt",
         env={**os.environ, "POWER_DB": str(database), "DBT_SEND_ANONYMOUS_USAGE_STATS": "false"},
-        check=True,
     )
+    if result.returncode:
+        show_failures(database)
+        raise SystemExit("The data did not pass the tests, so nothing is published")
 
 
 def main() -> None:

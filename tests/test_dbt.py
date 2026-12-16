@@ -79,3 +79,21 @@ def test_days_in_a_row_become_one_nuclear_drop(database):
         "from fct_nuclear_drops"
     ).fetchall()
     assert rows == [("2025-10-27", "2025-10-28", 2, 1000.0, 5000.0)]
+
+
+def test_bad_data_stops_the_run_and_is_shown(tmp_path, caplog):
+    shutil.copytree(ROOT / "dbt", tmp_path / "dbt", ignore=shutil.ignore_patterns("target", "logs"))
+    times = pd.date_range("2025-01-01", periods=48, freq="h")
+    price = pd.DataFrame({"timestamp_utc": times, "day_ahead_price": 50.0})
+    price.loc[5, "day_ahead_price"] = 99999.0
+    production = pd.DataFrame({"timestamp_utc": times})
+    for column in ("nuclear", "hydro_water_reservoir", "wind_onshore", "solar"):
+        production[column] = 5000.0
+    production["load"] = 15000.0
+    for name, frame in (("price", price), ("production", production)):
+        folder = tmp_path / "data" / "raw" / name
+        folder.mkdir(parents=True)
+        frame.to_parquet(folder / "2025.parquet", index=False)
+    with pytest.raises(SystemExit, match="nothing is published"):
+        transform(tmp_path)
+    assert "99999" in caplog.text
