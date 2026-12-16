@@ -52,7 +52,7 @@ def main() -> None:
         transform(root)
     if step in ("run", "report"):
         content = build_report(root / "data" / "power.duckdb", root / "site")
-        for key in ("last_price_day", "forecast", "effect", "scores", "test_period", "drop_count"):
+        for key in ("last_price_day", "forecast", "effect", "scores", "years", "drops"):
             logging.info("%s: %s", key, content[key])
 
 

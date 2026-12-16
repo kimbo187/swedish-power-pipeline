@@ -30,6 +30,20 @@ def _numbers(series: pd.Series, digits: int = 1) -> list[float | None]:
     return [None if pd.isna(value) else round(float(value), digits) for value in series]
 
 
+def by_year(daily: pd.DataFrame) -> list[dict]:
+    grouped = daily.groupby(daily.index.year)
+    return [
+        {
+            "year": int(year),
+            "days": int(days["price_eur_mwh"].count()),
+            "price": round(float(days["price_eur_mwh"].mean()), 1),
+            "negative_hours": int(days["negative_price_hours"].sum()),
+            "nuclear_gw": round(float(days["nuclear_mw"].mean()) / 1000, 2),
+        }
+        for year, days in grouped
+    ]
+
+
 def build_content(daily: pd.DataFrame, drops: pd.DataFrame) -> dict:
     """Collect everything that the page shows."""
     predictions = backtest(daily)
@@ -50,7 +64,7 @@ def build_content(daily: pd.DataFrame, drops: pd.DataFrame) -> dict:
         "year_negative_hours": int(year["negative_price_hours"].sum()),
         "forecast": forecast
         and {"day": forecast[0].strftime("%Y-%m-%d"), "price": round(forecast[1], 1)},
-        "effect": {k: round(v, 1) for k, v in asdict(nuclear_effect(daily)).items()},
+        "effect": {k: round(float(v), 1) for k, v in asdict(nuclear_effect(daily)).items()},
         "best": best,
         "scores": [
             {"method": name, **{k: round(float(v), 1) for k, v in row.items()}}
@@ -71,6 +85,7 @@ def build_content(daily: pd.DataFrame, drops: pd.DataFrame) -> dict:
             for row in drops.head(10).itertuples()
         ],
         "drop_count": len(drops),
+        "years": by_year(daily),
     }
 
 

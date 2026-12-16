@@ -49,6 +49,12 @@ a { color: inherit; }
 </section>
 
 <section>
+<h2>Year by year</h2>
+<p class="muted" id="yearnote"></p>
+<div class="scroll"><table><thead><tr><th>Year</th><th>Average price, EUR/MWh</th><th>Hours with negative price</th><th>Average nuclear output, GW</th></tr></thead><tbody id="years"></tbody></table></div>
+</section>
+
+<section>
 <h2>What happens to the price when nuclear output falls?</h2>
 <p id="effect"></p>
 <p class="muted">The estimate compares days within the same month and takes wind, consumption and weekday into account. It shows an association, not a proven cause. Reactors can also reduce output because prices are low, and maintenance is planned for seasons with low demand.</p>
@@ -83,6 +89,9 @@ const figures = [
 ];
 if (D.forecast) figures.splice(1, 0, [num(D.forecast.price, 1), `EUR/MWh, forecast for ${D.forecast.day}`]);
 for (const [value, label] of figures) { const div = document.createElement("div"), b = document.createElement("b"); b.textContent = value; div.append(b, label); el("figures").append(div); }
+
+for (const y of D.years) el("years").append(row([String(y.year), num(y.price, 1), num(y.negative_hours), num(y.nuclear_gw, 2)]));
+el("yearnote").textContent = `${D.years.at(-1).year} is based on ${D.years.at(-1).days} days so far.`;
 
 const e = D.effect, unclear = e.low < 0 && e.high > 0;
 el("effect").textContent = unclear
